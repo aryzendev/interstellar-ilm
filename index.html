@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interstellar ilmi — norasmiy ta’limiy sayt</title>
+<meta name="description" content="Interstellar (2014) filmi ortidagi fizika: qora tuynuk, vaqt kengayishi, sayyoralar, chuvalchang teshigi va tesserakt — interaktiv 3D vizualizatsiyalar bilan. Norasmiy ta’limiy fan-sayt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="css/style.css?v=8">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="progress" id="progress"></div>
+
+<!-- ============ NAVIGATSIYA ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#bosh" aria-label="Bosh sahifa">
+    <span class="brand-ring"></span>
+    <span>Interstellar <b>ilmi</b></span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Asosiy menyu">
+    <a href="#qora-tuynuk" data-nav>Qora tuynuk</a>
+    <a href="#vaqt" data-nav>Vaqt kengayishi</a>
+    <a href="#sayyoralar" data-nav>Sayyoralar</a>
+    <a href="#nazariyalar" data-nav>Nazariyalar</a>
+    <a href="#tahlil" data-nav>Film tahlili</a>
+    <a href="#manbalar" data-nav>Manbalar</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<section id="bosh" class="hero">
+  <div class="hero-inner reveal">
+    <span class="badge">Norasmiy · ta’limiy · fan-sayt</span>
+    <h1>Interstellar<br><span class="grad">filmi ortidagi fizika</span></h1>
+    <p class="lead">Qora tuynuk atrofida vaqt qanday sekinlashadi? Chuvalchang teshigi nima? Nega bir soat yetti yilga teng bo‘lishi mumkin? Christopher Nolan filmidagi (2014) g‘oyalarni Kip Thorne ilmiy maslahatlari va zamonaviy fizika bilan — interaktiv 3D modellar orqali o‘rganing.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#qora-tuynuk">3D qora tuynukni ko‘rish</a>
+      <a class="btn" href="#tahlil">Film tahlili</a>
+    </div>
+    <div class="hero-stats">
+      <div><b data-count="100000000">0</b><span>Gargantua massasi (Quyosh massasi, taxminiy)</span></div>
+      <div><b data-count="61000">0</b><span>Miller sayyorasida vaqt sekinlashish koeffitsienti</span></div>
+      <div><b data-count="2017">0</b><span>Kip Thorne Nobel mukofoti (gravitatsion to‘lqinlar)</span></div>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#qora-tuynuk" aria-label="Pastga">
+    <span></span>
+  </a>
+</section>
+
+<!-- ============ QORA TUYNUK ============ -->
+<section id="qora-tuynuk" class="section">
+  <div class="section-head reveal">
+    <span class="kicker">01 · Gargantua</span>
+    <h2>Aylanuvchi o‘ta massiv qora tuynuk</h2>
+    <p>Quyidagi sahna real vaqtda hisoblanadi: har bir piksel uchun yorug‘lik nuri egilgan fazo-vaqt bo‘ylab orqaga kuzatiladi (<em>ray tracing</em>). Shu sababli diskning orqa qismi tuynukning ustida va ostida ko‘rinadi, atrofida esa Eynshteyn halqasi hosil bo‘ladi.</p>
+  </div>
+
+  <div class="bh-wrap reveal">
+    <div class="bh-stage glass" id="bhStage">
+      <canvas id="bhCanvas"></canvas>
+      <div class="bh-hint">Sichqoncha bilan aylantiring · g‘ildirak bilan yaqinlashtiring</div>
+      <div class="bh-fps" id="bhFps"></div>
+      <div class="bh-fallback" id="bhFallback" hidden>WebGL mavjud emas — brauzeringiz 3D grafikani qo‘llab-quvvatlamaydi.</div>
+    </div>
+    <aside class="bh-panel glass">
+      <h3>Boshqaruv</h3>
+      <label class="ctl">
+        <span>Massa <output id="oMass"></output></span>
+        <input type="range" id="sMass" min="6" max="10" step="0.05" value="8">
+      </label>
+      <label class="ctl">
+        <span>Aylanish (spin, a/M) <output id="oSpin"></output></span>
+        <input type="range" id="sSpin" min="0" max="0.999" step="0.001" value="0.9">
+      </label>
+      <label class="ctl">
+        <span>Kuzatuvchi burchagi <output id="oIncl"></output></span>
+        <input type="range" id="sIncl" min="0" max="89" step="0.5" value="84">
+      </label>
+      <label class="ctl">
+        <span>Masofa <output id="oDist"></output></span>
+        <input type="range" id="sDist" min="4" max="40" step="0.1" value="18">
+      </label>
+      <label class="ctl">
+        <span>Disk yorqinligi <output id="oBright"></output></span>
+        <input type="range" id="sBright" min="0.2" max="3" step="0.05" value="1.2">
+      </label>
+      <label class="ctl">
+        <span>Doppler effekti <output id="oDop"></output></span>
+        <input type="range" id="sDop" min="0" max="1" step="0.05" value="0.35">
+      </label>
+      <div class="ctl-row">
+        <label class="switch"><input type="checkbox" id="cRotate" checked><span></span>Avto-aylanish</label>
+        <label class="switch"><input type="checkbox" id="cBloom" checked><span></span>Nur yoyilishi</label>
+      </div>
+      <label class="ctl">
+        <span>Sifat</span>
+        <select id="sQuality">
+          <option value="0.5">Past (tez)</option>
+          <option value="0.75" selected>O‘rta</option>
+          <option value="1">Yuqori</option>
+        </select>
+      </label>
+      <div class="presets">
+        <button class="chip" data-preset="film">Film ko‘rinishi</button>
+        <button class="chip" data-preset="top">Yuqoridan</button>
+        <button class="chip" data-preset="real">Realistik Doppler</button>
+      </div>
+      <dl class="bh-info" id="bhInfo"></dl>
+    </aside>
+  </div>
+
+  <div class="grid3 reveal">
+    <article class="card glass">
+      <h4>Gravitatsion linzalanish</h4>
+      <p>Massa fazo-vaqtni egadi, yorug‘lik esa egilgan “to‘g‘ri chiziq” (geodezik) bo‘ylab yuradi. Natijada diskning tuynuk ortidagi qismi tasvirda tepaga va pastga “ko‘tarilib” ko‘rinadi.</p>
+    </article>
+    <article class="card glass">
+      <h4>Foton sferasi va soya</h4>
+      <p>Aylanmaydigan tuynukda yorug‘lik <span class="m">r = 1{,}5\,r_s</span> masofada aylana orbitada yura oladi. Tuynuk “soyasi”ning ko‘rinadigan radiusi <span class="m">\approx 2{,}6\,r_s</span> ga teng — gorizontdan ancha katta.</p>
+    </article>
+    <article class="card glass">
+      <h4>Doppler va film tanlovi</h4>
+      <p>Haqiqatda bizga qarab harakatlanayotgan disk tomoni ancha yorqin va ko‘kish, qarama-qarshisi xira va qizg‘ish bo‘ladi. Film ijodkorlari tomoshabin chalg‘imasligi uchun bu effektni deyarli olib tashlashgan — “Doppler” slayderi bilan farqni ko‘ring.</p>
+    </article>
+  </div>
+  <p class="note reveal"><b>Model haqida:</b> nur yo‘llari Shvartsshild metrikasi bo‘yicha aniq integrallanadi. Spin (aylanish) effektlari — fazo-vaqt sudralishi, ISCO radiusining kichrayishi, soyaning siljishi — <em>taxminiy vizual yaqinlashuv</em>, to‘liq Kerr geodezik hisobi emas. Massa o‘zgarganda geometriya o‘zgarmaydi (masshtab invariantligi: hamma masofalar <span class="m">r_s</span> birligida), lekin o‘lcham, harorat va aylanish davri o‘zgaradi — ular o‘ngdagi panelda.</p>
+</section>
+
+<!-- ============ VAQT KENGAYISHI ============ -->
+<section id="vaqt" class="section">
+  <div class="section-head reveal">
+    <span class="kicker">02 · Nisbiylik</span>
+    <h2>Vaqt kengayishi kalkulyatori</h2>
+    <p>Gravitatsiya kuchli joyda soatlar sekinroq yuradi. Filmda Miller sayyorasidagi 1 soat Yerdagi taxminan 7 yilga teng — ya’ni koeffitsient ~61 000. Buni hisoblab ko‘ramiz.</p>
+  </div>
+
+  <div class="td-wrap reveal">
+    <div class="td-form glass">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-mode="static" role="tab" aria-selected="true">Turg‘un kuzatuvchi</button>
+        <button class="tab" data-mode="orbit" role="tab" aria-selected="false">Kerr orbitasi</button>
+      </div>
+      <label class="ctl">
+        <span>Massa (Quyosh massasi)</span>
+        <div class="num-row"><input type="number" id="tdMass" value="100000000" min="1" step="any"><span class="unit">M☉</span></div>
+      </label>
+      <label class="ctl" id="tdRWrap">
+        <span><span>Masofa (r / r<sub>s</sub>)</span> <output id="oTdR"></output></span>
+        <input type="range" id="tdR" min="0" max="1" step="0.0005" value="0.35">
+      </label>
+      <label class="ctl" id="tdSpinWrap" hidden>
+        <span><span>Spin: 1 − a/M = 10<sup id="tdSpinExp">-14</sup></span></span>
+        <input type="range" id="tdSpin" min="-15" max="-1" step="0.05" value="-13.9">
+      </label>
+      <label class="ctl" id="tdOrbWrap" hidden>
+        <span>Orbita radiusi (ISCO dan nisbatan) <output id="oTdOrb"></output></span>
+        <input type="range" id="tdOrb" min="0" max="1" step="0.0005" value="0">
+      </label>
+      <label class="ctl">
+        <span>Kuzatuvchi uchun o‘tgan vaqt</span>
+        <div class="num-row"><input type="number" id="tdTau" value="1" min="0" step="any">
+          <select id="tdTauU"><option value="1">sekund</option><option value="60">daqiqa</option><option value="3600" selected>soat</option><option value="86400">kun</option></select></div>
+      </label>
+      <button class="chip wide" id="tdMiller">Miller sayyorasi presetini yuklash</button>
+    </div>
+
+    <div class="td-result glass">
+      <div class="clocks">
+        <div class="clock-box">
+          <canvas id="clockNear" width="220" height="220"></canvas>
+          <span>Qora tuynuk yonida</span>
+          <b id="tdTauOut">1 soat</b>
+        </div>
+        <div class="factor">
+          <small>koeffitsient</small>
+          <b id="tdFactor">—</b>
+          <small id="tdFactorSub"></small>
+        </div>
+        <div class="clock-box">
+          <canvas id="clockFar" width="220" height="220"></canvas>
+          <span>Uzoqdagi kuzatuvchi (Yer)</span>
+          <b id="tdTOut">—</b>
+        </div>
+      </div>
+      <canvas id="tdGraph" class="td-graph" height="180"></canvas>
+      <p class="td-warn" id="tdWarn"></p>
+    </div>
+  </div>
+
+  <div class="grid2 reveal">
+    <article class="card glass formula">
+      <h4>1. Turg‘un kuzatuvchi (Shvartsshild)</h4>
+      <div class="m-block">\dfrac{\Delta t_{\infty}}{\Delta\tau} = \dfrac{1}{\sqrt{1-\dfrac{r_s}{r}}},\qquad r_s=\dfrac{2GM}{c^2}</div>
+      <p>Raketa dvigatellari yordamida bir joyda “osilib” turgan kuzatuvchi uchun. Miller koeffitsientiga (~61 000) erishish uchun gorizontdan atigi <span class="m">r - r_s \approx 2{,}7\times10^{-10}\,r_s</span> uzoqlikda turish kerak — bu amalda mumkin emas.</p>
+    </article>
+    <article class="card glass formula">
+      <h4>2. Aylanma orbita (Kerr, ekvator)</h4>
+      <div class="m-block">\dfrac{dt}{d\tau} = \dfrac{r^{3/2} + a\sqrt{M}}{r^{3/4}\sqrt{r^{3/2} - 3M\sqrt{r} + 2a\sqrt{M}}}</div>
+      <p>(<span class="m">G=c=1</span>, Bardeen–Press–Teukolsky, 1972). Aylanmaydigan tuynukda barqaror orbitalarda koeffitsient eng ko‘pi bilan ~1,41. Kip Thorne Gargantuani deyarli maksimal tezlikda aylantirdi: <span class="m">1-a/M \approx 10^{-14}</span>. Shunda eng ichki barqaror orbita (ISCO) gorizontga juda yaqinlashadi va koeffitsient ~60 000 ga yetadi.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ SAYYORALAR ============ -->
+<section id="sayyoralar" class="section">
+  <div class="section-head reveal">
+    <span class="kicker">03 · Olamlar</span>
+    <h2>Sayyoralar</h2>
+    <p>Har bir model kod bilan yaratilgan protsedural 3D sayyora. Belgilar: <span class="tag film">Film</span> — filmda ko‘rsatilgan yoki aytilgan, <span class="tag sci">Ilmiy</span> — tasdiqlangan fakt, Kip Thorne kitobi yoki fizik baho (taxminiy), <span class="tag unk">Noma’lum</span> — aniq ma’lumot yo‘q.</p>
+  </div>
+  <div class="planet-tabs reveal" id="planetTabs" role="tablist"></div>
+  <div class="planet-view reveal">
+    <div class="planet-stage glass"><canvas id="planetCanvas"></canvas><div class="planet-name" id="planetName"></div></div>
+    <div class="planet-info glass" id="planetInfo"></div>
+  </div>
+  <div class="planet-compare glass reveal">
+    <h4>Taqqoslash jadvali</h4>
+    <div class="table-scroll"><table id="planetTable"></table></div>
+  </div>
+</section>
+
+<!-- ============ NAZARIYALAR ============ -->
+<section id="nazariyalar" class="section">
+  <div class="section-head reveal">
+    <span class="kicker">04 · Nazariya</span>
+    <h2>Filmdagi ilmiy g‘oyalar</h2>
+    <p>Har bir mavzu uchun interaktiv animatsiya. Mavzuni tanlang va parametrlarni o‘zgartiring.</p>
+  </div>
+  <div class="theory-tabs reveal" id="theoryTabs" role="tablist">
+    <button class="ttab active" data-t="wormhole">Chuvalchang teshigi</button>
+    <button class="ttab" data-t="curvature">Fazo-vaqt egilishi</button>
+    <button class="ttab" data-t="tesseract">Tesserakt va 5D</button>
+    <button class="ttab" data-t="singularity">Singulyarlik va kvant gravitatsiya</button>
+    <button class="ttab" data-t="waves">Gravitatsion to‘lqinlar</button>
+    <button class="ttab" data-t="orbit">Orbital mexanika</button>
+  </div>
+  <div class="theory-view reveal">
+    <div class="theory-stage glass">
+      <div class="theory-canvas"><canvas id="theoryCanvas"></canvas>
+      <canvas id="wormholeCanvas" hidden></canvas></div>
+      <div class="theory-ctl" id="theoryCtl"></div>
+    </div>
+    <div class="theory-text glass" id="theoryText"></div>
+  </div>
+</section>
+
+<!-- ============ TAHLIL ============ -->
+<section id="tahlil" class="section">
+  <div class="section-head reveal">
+    <span class="kicker">05 · Syujet</span>
+    <h2>Film tahlili: boshidan oxirigacha</h2>
+    <p>Syujet bosqichlari va ularning ortidagi fizika. Har bosqich uchun “ilmiy aniqlik” bahosi — muallifning fikri; 5 — mavjud fizikaga to‘liq mos, 1 — asosan badiiy taxmin. Diqqat: <b>spoyler</b> bor.</p>
+  </div>
+  <div class="timeline-filter reveal" id="tlFilter">
+    <button class="chip active" data-f="all">Hammasi</button>
+    <button class="chip" data-f="Yer">Yer</button>
+    <button class="chip" data-f="Kosmos">Kosmos</button>
+    <button class="chip" data-f="Gargantua">Gargantua tizimi</button>
+  </div>
+  <ol class="timeline" id="timeline"></ol>
+</section>
+
+<!-- ============ MANBALAR ============ -->
+<section id="manbalar" class="section">
+  <div class="section-head reveal">
+    <span class="kicker">06 · Adabiyot</span>
+    <h2>Manbalar va qo‘shimcha o‘qish</h2>
+  </div>
+  <div class="grid2 reveal">
+    <article class="card glass">
+      <h4>Asosiy manbalar</h4>
+      <ul class="refs">
+        <li>Kip S. Thorne, <em>The Science of Interstellar</em>, W. W. Norton, 2014.</li>
+        <li>O. James, E. von Tunzelmann, P. Franklin, K. S. Thorne, “Gravitational lensing by spinning black holes in astrophysics, and in the movie Interstellar”, <em>Classical and Quantum Gravity</em> 32, 065001 (2015).</li>
+        <li>J. M. Bardeen, W. H. Press, S. A. Teukolsky, “Rotating Black Holes: Locally Nonrotating Frames…”, <em>ApJ</em> 178, 347 (1972).</li>
+        <li>M. S. Morris, K. S. Thorne, “Wormholes in spacetime and their use for interstellar travel”, <em>Am. J. Phys.</em> 56, 395 (1988).</li>
+        <li>LIGO/Virgo, “Observation of Gravitational Waves from a Binary Black Hole Merger”, <em>PRL</em> 116, 061102 (2016).</li>
+        <li>Event Horizon Telescope, M87* (2019) va Sgr A* (2022) tasvirlari.</li>
+      </ul>
+    </article>
+    <article class="card glass">
+      <h4>Ushbu sayt haqida</h4>
+      <p>Bu — <b>norasmiy, notijorat, ta’limiy fan-sayt</b>. U kinostudiya, film ijodkorlari yoki ularning hamkorlari bilan bog‘liq emas. Saytda film posterlari, kadrlar, musiqa yoki dialog matnlari ishlatilmagan: barcha tasvirlar va animatsiyalar dasturiy kod bilan yaratilgan.</p>
+      <p>Raqamlar imkon qadar ilmiy manbalardan olingan; aniq bo‘lmagan joylar “taxminiy” deb belgilangan. Film nomi faqat tavsif va tahlil maqsadida tilga olinadi.</p>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <p>Interstellar ilmi · norasmiy ta’limiy loyiha · barcha vizuallar kod bilan yaratilgan · 3D: Three.js, formulalar: KaTeX</p>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="js/data.js?v=8"></script>
+<script src="js/main.js?v=8"></script>
+<script src="js/timedilation.js?v=8"></script>
+<script src="js/theories.js?v=8"></script>
+<script src="js/timeline.js?v=8"></script>
+<script src="js/blackhole.js?v=8"></script>
+<script src="js/planets.js?v=8"></script>
+</body>
+</html>
